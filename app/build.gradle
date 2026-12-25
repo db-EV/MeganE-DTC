@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' version '8.7.3' }
+
+android {
+    namespace 'io.github.db_ev.meganedtc'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'io.github.db_ev.meganedtc'
+        minSdk 24
+        targetSdk 34
+        versionCode 23
+        versionName '1.22'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint { abortOnError false }
+}
+
+dependencies { testImplementation 'junit:junit:4.13.2' }

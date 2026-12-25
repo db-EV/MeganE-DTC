@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#F3F5F6</color><color name="card">#FFFFFF</color>
+    <color name="ink">#15202A</color><color name="muted">#56646F</color>
+    <color name="accent">#0B5E73</color><color name="onAccent">#FFFFFF</color>
+    <color name="ok">#1C7440</color><color name="warn">#8F5600</color><color name="bad">#B3261E</color>
+    <color name="line">#DCE2E5</color>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
