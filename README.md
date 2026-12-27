@@ -27,7 +27,8 @@ Free, no ads, no tracking, no third-party libraries. Android 7 or later.
 
 ## How to use it
 
-1. Download the APK from the releases page and install it. Android warns about unknown sources.
+1. Download the APK from the releases page and install it. The app is registered with Google's Android developer verification.
+   Android may still ask you once to allow installing apps from your browser or file manager.
 2. Try "Demo without a car" to get to know the app.
 3. Pair the adapter in the Android settings (PIN usually 1234 or 0000), then connect it in the app.
 4. Read all modules. Do not clear anything the first time.
@@ -81,10 +82,19 @@ The app never codes, programs or resets anything.
 The app only goes online when you tap the web search. Reports stay in the app's private storage (the latest 50) until you
 share or delete them. Reports and logs do not contain the VIN.
 
+## Checking the download
+
+Released APKs are signed with this certificate (SHA-256). `apksigner verify --print-certs MeganeDTC.apk` shows it, without colons.
+
+```
+9A:AB:9D:B8:70:A3:42:F1:DB:EE:DB:AA:31:38:A8:D7:E9:10:97:99:C0:CE:38:58:7D:DC:3B:F4:70:69:B0:BF
+```
+
 ## Building
 
 Open the folder in Android Studio and run it, or use `./gradlew assembleDebug testDebugUnitTest`.
 Your own build has a different signature than the released APK, so uninstall one before installing the other.
+If you pass on a modified version, please use your own application ID. `io.github.db_ev.meganedtc` is registered to the key above.
 
 - `core/`: logic without Android (`Elm` adapter, `IsoTp` frames, `Diag` UDS, `Dtc` codes, `Ecu` addresses, `SimTransport` demo)
 - `io/`: Bluetooth Classic, Bluetooth LE, Wi-Fi
