@@ -1,31 +1,56 @@
 package io.github.db_ev.meganedtc.core;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
- * English and German. The English text is the key: t("Disconnect") returns "Disconnect" or its translation.
- * To add a language, add a table like DE. A text without a translation stays English.
+ * English, German and French. The English text is the key: t("Disconnect") returns "Disconnect" or its translation.
+ * To add a language, add a table like DE and one entry each in CODES, NAMES and TABLES. A text without a translation
+ * stays English.
  */
 public final class Lang {
     private Lang() {}
 
-    public static volatile boolean english = true;
-
     private static final Map<String, String> DE = new HashMap<String, String>();
+    private static final Map<String, String> FR = new HashMap<String, String>();
+
+    /** Same order in all three; the button in the app goes through the languages in this order. */
+    private static final String[] CODES = {"en", "de", "fr"};
+    private static final String[] NAMES = {"English", "Deutsch", "Français"};
+    private static final List<Map<String, String>> TABLES = Arrays.asList(Collections.<String, String>emptyMap(), DE, FR);
+
+    private static volatile int current;
 
     public static String t(String en) {
-        if (english) return en;
-        String de = DE.get(en);
-        return de != null ? de : en;
+        String s = TABLES.get(current).get(en);
+        return s != null ? s : en;
     }
 
-    /** Name of the language the user can switch to, written in that language. */
-    public static String other() { return english ? "Deutsch" : "English"; }
+    /** Selects a language by its ISO 639 code; anything unknown becomes English. */
+    public static void set(String code) { current = Math.max(0, Arrays.asList(CODES).indexOf(code)); }
 
-    static boolean has(String en) { return DE.containsKey(en); }
+    public static String code() { return CODES[current]; }
+
+    private static int following() { return (current + 1) % CODES.length; }
+
+    /** Switches to the next language. */
+    public static void next() { current = following(); }
+
+    /** Name of the language the user can switch to, written in that language. */
+    public static String other() { return NAMES[following()]; }
+
+    /** true if every language has this text. */
+    static boolean has(String en) { return DE.containsKey(en) && FR.containsKey(en); }
 
     private static void e(String en, String de) { DE.put(en, de); }
+
+    /** French puts a space before : and ?, and inside « »; it must not break there. */
+    private static void f(String en, String fr) {
+        FR.put(en, fr.replaceAll(" (?=[:?»])|(?<=«) ", "\u00a0"));
+    }
 
     static {
         e("Not connected", "Nicht verbunden");
@@ -61,6 +86,8 @@ public final class Lang {
         e("No faults", "Ohne Fehler");
         e("No response", "Keine Antwort");
         e("Share report", "Bericht teilen");
+        e("Save report", "Bericht speichern");
+        e("Report saved", "Bericht gespeichert");
         e("Fault report", "Fehlerbericht");
         e("Close result", "Ergebnis schließen");
         e("Failure type: ", "Fehlerart: ");
@@ -391,5 +418,372 @@ public final class Lang {
         e("No adapter at ", "Kein Adapter unter ");
         e(". Is the phone on the adapter's Wi-Fi?", ". Ist das Handy im WLAN des Adapters?");
         e("Wi-Fi ", "WLAN ");
+    }
+
+    static {
+        f("Not connected", "Non connecté");
+        f("Connected", "Connecté");
+        f("Before you start", "Avant de commencer");
+        f("This is a private, unofficial app with no connection to Renault. You use it at your own risk.\n\n",
+                "Cette app est privée et non officielle, sans aucun lien avec Renault. Vous l'utilisez à vos propres risques.\n\n");
+        f("• It is only meant for the fully electric Megane E-Tech.\n",
+                "• Elle est uniquement destinée à la Megane E-Tech 100 % électrique.\n");
+        f("• At the regular OBD port, the security gateway often lets little through.\n",
+                "• Sur la prise OBD normale, la passerelle de sécurité ne laisse souvent passer que peu de choses.\n");
+        f("• Clearing does not fix the cause. With brake, steering, airbag or high-voltage faults, take the car to a workshop.\n",
+                "• Effacer ne supprime pas la cause. En cas de défaut des freins, de la direction, de l'airbag ou de la haute tension, confiez la voiture à un garage.\n");
+        f("• Unplug the adapter after use. It drains the 12 V battery, and others could connect to it.",
+                "• Débranchez l'adaptateur après utilisation. Il décharge la batterie 12 V, et d'autres personnes pourraient s'y connecter.");
+        f("Got it", "J'ai compris");
+        f("Cancel", "Annuler");
+        f("Connect adapter", "Connecter l'adaptateur");
+        f("Read all modules", "Lire tous les calculateurs");
+        f("Drivetrain and battery only", "Motorisation et batterie uniquement");
+        f("Disconnect", "Déconnecter");
+        f("Choose equipment", "Choisir l'équipement");
+        f("Saved reports", "Rapports enregistrés");
+        f("Demo: all values are made up.", "Démo : toutes les valeurs sont fictives.");
+        f("Share log", "Partager le journal");
+        f("OBD log", "Journal OBD");
+        f(" · Notes", " · Remarques");
+        f("Only drivetrain and battery were read", "Seules la motorisation et la batterie ont été lues");
+        f("Read on ", "Lu le ");
+        f(" more are in the report", " de plus dans le rapport");
+        f("Clear faults", "Effacer les défauts");
+        f("Clear all comfort systems", "Effacer tous les systèmes de confort");
+        f("No faults", "Aucun défaut");
+        f("No response", "Pas de réponse");
+        f("Share report", "Partager le rapport");
+        f("Save report", "Enregistrer le rapport");
+        f("Report saved", "Rapport enregistré");
+        f("Fault report", "Rapport de défauts");
+        f("Close result", "Fermer le résultat");
+        f("Failure type: ", "Type de défaut : ");
+        f("\nState: ", "\nÉtat : ");
+        f("\nTriggers a warning indicator", "\nDéclenche un témoin d'alerte");
+        f("\nRaw value: %06X, status %02X", "\nValeur brute : %06X, statut %02X");
+        f("Close", "Fermer");
+        f("Search the web", "Rechercher sur le Web");
+        f("Search", "Recherche");
+        f("Search text copied. Paste it into your browser.", "Texte de recherche copié. Collez-le dans votre navigateur.");
+        f("Bluetooth: paired device", "Bluetooth : appareil associé");
+        f("Bluetooth LE: scan", "Bluetooth LE : rechercher");
+        f("Wi-Fi adapter", "Adaptateur Wi-Fi");
+        f("Demo without a car", "Démo sans voiture");
+        f("This device has no Bluetooth.", "Cet appareil n'a pas de Bluetooth.");
+        f("Permission missing", "Autorisation manquante");
+        f("Without this permission the app cannot find the adapter. ",
+                "Sans cette autorisation, l'app ne peut pas trouver l'adaptateur. ");
+        f("You can allow it in the Android settings under Apps, MeganE DTC.",
+                "Vous pouvez l'accorder dans les paramètres Android, sous Applications, MeganE DTC.");
+        f("No paired device", "Aucun appareil associé");
+        f("Pair the adapter in the Android settings first ", "Associez d'abord l'adaptateur dans les paramètres Android ");
+        f("(PIN usually 1234 or 0000), or use the Bluetooth LE scan.",
+                "(code PIN généralement 1234 ou 0000), ou utilisez la recherche Bluetooth LE.");
+        f("Paired devices", "Appareils associés");
+        f("Bluetooth LE is not ready.", "Le Bluetooth LE n'est pas prêt.");
+        f("Scan failed (", "Échec de la recherche (");
+        f("Looking for adapters …", "Recherche d'adaptateurs …");
+        f("Address of the Wi-Fi adapter", "Adresse de l'adaptateur Wi-Fi");
+        f("Connect", "Connecter");
+        f("Invalid address", "Adresse non valide");
+        f("Example: 192.168.0.10:35000", "Exemple : 192.168.0.10:35000");
+        f("Connecting to ", "Connexion à ");
+        f("Connection failed", "Échec de la connexion");
+        f(", 12 V supply ", ", alimentation 12 V : ");
+        f("What does your car have?", "De quoi votre voiture est-elle équipée ?");
+        f("Save", "Enregistrer");
+        f("Car ready?", "Voiture prête ?");
+        f("The car must be unlocked, stationary, in P and showing READY. It must not be charging.",
+                "La voiture doit être déverrouillée, à l'arrêt, en P et afficher READY. Elle ne doit pas être en charge.");
+        f("Read", "Lire");
+        f("Reading faults …", "Lecture des défauts …");
+        f("Cancelled", "Annulé");
+        f("No module responds", "Aucun calculateur ne répond");
+        f("Switch the car to READY and try again. If nothing changes, ",
+                "Mettez la voiture en READY et réessayez. Si rien ne change, ");
+        f("the security gateway is probably blocking access. That is common at the regular OBD port. ",
+                "la passerelle de sécurité bloque probablement l'accès. C'est courant sur la prise OBD normale. ");
+        f("“Share log” shows you the raw data.", "« Partager le journal » vous montre les données brutes.");
+        f("Failed", "Échec");
+        f("\nThe report is saved on the phone first. Clearing does not fix the cause: ",
+                "\nLe rapport est d'abord enregistré sur le téléphone. Effacer ne supprime pas la cause : ");
+        f("active faults come back, and the workshop loses clues.",
+                "les défauts actifs reviennent, et le garage perd des indices.");
+        f("\n\nThe adapter does not measure the 12 V supply correctly. ",
+                "\n\nL'adaptateur ne mesure pas correctement l'alimentation 12 V. ");
+        f("The app therefore cannot detect a weak battery: only clear while the car shows READY.",
+                "L'app ne peut donc pas détecter une batterie faible : n'effacez que si la voiture affiche READY.");
+        f("\n\nCaution: this is a safety system. Only clear it once the cause has been fixed. ",
+                "\n\nAttention : il s'agit d'un système de sécurité. N'effacez qu'une fois la cause corrigée. ");
+        f("With brake, steering or airbag faults, take the car to a workshop.",
+                "En cas de défaut des freins, de la direction ou de l'airbag, confiez la voiture à un garage.");
+        f("\n\nCaution: this belongs to the high-voltage drivetrain. A fault here can block charging or driving ",
+                "\n\nAttention : ceci fait partie de la motorisation haute tension. Un défaut peut ici bloquer la charge ou la conduite ");
+        f("because something really is broken. Do not clear it if a warning light is on or an isolation fault is listed.",
+                "parce que quelque chose est réellement en panne. N'effacez pas si un témoin est allumé ou si un défaut d'isolement est affiché.");
+        f("The car is stationary, in P and showing READY", "La voiture est à l'arrêt, en P et affiche READY");
+        f("Clear faults permanently?", "Effacer définitivement les défauts ?");
+        f("Clear", "Effacer");
+        f("Delete", "Supprimer");
+        f("Not cleared", "Défauts non effacés");
+        f("The report could not be saved: ", "Le rapport n'a pas pu être enregistré : ");
+        f("Clearing faults …", "Effacement des défauts …");
+        f(": result unclear, please read again\n", " : résultat incertain, veuillez relire\n");
+        f("Result", "Résultat");
+        f("Share old report", "Partager l'ancien rapport");
+        f("Report before clearing", "Rapport avant effacement");
+        f("cleared", "défauts effacés");
+        f("had no faults left", "n'avait plus de défaut");
+        f("cleared, but ", "défauts effacés, mais ");
+        f("1 fault came", "1 défaut est revenu");
+        f(" faults came", " défauts sont revenus");
+        f(" back immediately", " immédiatement");
+        f("result unclear, please read again", "résultat incertain, veuillez relire");
+        f("not cleared. ", "défauts non effacés. ");
+        f("No storage", "Pas de stockage");
+        f("Delete all", "Tout supprimer");
+        f("This report cannot be read.", "Ce rapport est illisible.");
+        f("Delete report", "Supprimer le rapport");
+        f("Share", "Partager");
+        f("Delete report?", "Supprimer le rapport ?");
+        f("Delete all ", "Supprimer les ");
+        f(" reports?", " rapports ?");
+        f("The report from ", "Le rapport du ");
+        f(" will be", " disparaîtra");
+        f("They will be", "Ils disparaîtront");
+        f(" permanently deleted from the phone. Nothing changes in the car.",
+                " définitivement du téléphone. Rien ne change dans la voiture.");
+        f(" not deleted", " non supprimé(s)");
+        f("Report deleted", "Rapport supprimé");
+        f("Reports deleted", "Rapports supprimés");
+        f("yyyy-MM-dd HH:mm", "dd/MM/yyyy HH:mm");
+        f("Bus error, please read again", "Erreur de bus, veuillez relire");
+        f("Incomplete response (", "Réponse incomplète (");
+        f("). The adapter is too weak for this.", "). L'adaptateur n'est pas assez performant pour cela.");
+        f("Incomplete response", "Réponse incomplète");
+        f("Unexpected response", "Réponse inattendue");
+        f("Not confirmed that the car is stationary.", "L'arrêt de la voiture n'a pas été confirmé.");
+        f("The 12 V supply is too low (", "L'alimentation 12 V est trop faible (");
+        f(" V). If it drops while a module is writing, the module can lose data.",
+                " V). Si elle chute pendant qu'un calculateur écrit, celui-ci peut perdre des données.");
+        f("The adapter does not address individual modules. ",
+                "L'adaptateur n'adresse pas les calculateurs individuellement. ");
+        f("Clearing with it would affect too many of them.", "Un effacement avec lui en toucherait trop.");
+        f("There is a new fault (", "Il y a un nouveau défaut (");
+        f("). Look at the list first.", "). Consultez d'abord la liste.");
+        f(" is currently active. On safety systems the app only clears stored faults.",
+                " est actuellement actif. Sur les systèmes de sécurité, l'app n'efface que les défauts mémorisés.");
+        f("No response to the clear command", "Pas de réponse à la commande d'effacement");
+        f("Corrupted response", "Réponse corrompue");
+        f("Bus error while sending, please try again", "Erreur de bus pendant l'envoi, veuillez réessayer");
+        f("Rejected", "Refusé");
+        f("Function not supported", "Fonction non prise en charge");
+        f("Request not supported", "Requête non prise en charge");
+        f("Module busy, please repeat", "Calculateur occupé, veuillez réessayer");
+        f("Conditions not met (e.g. car moving, charging or not in READY)",
+                "Conditions non remplies (p. ex. voiture en mouvement, en charge ou pas en READY)");
+        f("Locked: security access required", "Verrouillé : accès de sécurité requis");
+        f("Locked: security gateway authentication required",
+                "Verrouillé : authentification auprès de la passerelle de sécurité requise");
+        f("Write error in the module", "Erreur d'écriture dans le calculateur");
+        f("Module is still working", "Le calculateur est encore occupé");
+        f("Not allowed in this diagnostic session", "Non autorisé dans cette session de diagnostic");
+        f("Rejected (code %02X)", "Refusé (code %02X)");
+        f("Active", "Actif");
+        f("Stored", "Mémorisé");
+        f("Pending", "En attente");
+        f("Occurred earlier", "Survenu précédemment");
+        f("Failure type not standardised", "Type de défaut non normalisé");
+        f("no further information", "pas d'autre information");
+        f("general electrical failure", "défaut électrique général");
+        f("general signal failure", "défaut général du signal");
+        f("internal system failure", "défaut interne du système");
+        f("programming failure", "erreur de programmation");
+        f("algorithm failure", "erreur d'algorithme");
+        f("mechanical failure", "défaut mécanique");
+        f("bus signal/message failure", "défaut de signal/message du bus");
+        f("component failure", "défaut du composant");
+        f("short to ground", "court-circuit à la masse");
+        f("short to battery", "court-circuit au plus batterie");
+        f("open circuit", "circuit ouvert");
+        f("short to ground or open circuit", "court-circuit à la masse ou circuit ouvert");
+        f("short to battery or open circuit", "court-circuit au plus batterie ou circuit ouvert");
+        f("voltage too low", "tension trop basse");
+        f("voltage too high", "tension trop élevée");
+        f("current too low", "courant trop faible");
+        f("current too high", "courant trop élevé");
+        f("resistance too low", "résistance trop faible");
+        f("resistance too high", "résistance trop élevée");
+        f("voltage out of range", "tension hors plage");
+        f("current out of range", "courant hors plage");
+        f("resistance out of range", "résistance hors plage");
+        f("intermittent circuit failure", "défaut intermittent du circuit");
+        f("signal amplitude too small", "amplitude du signal trop faible");
+        f("signal amplitude too large", "amplitude du signal trop élevée");
+        f("signal stuck low", "signal bloqué à l'état bas");
+        f("signal stuck high", "signal bloqué à l'état haut");
+        f("signal waveform failure", "forme du signal incorrecte");
+        f("signal changes too slowly", "le signal varie trop lentement");
+        f("signal changes too fast", "le signal varie trop vite");
+        f("signal bias out of range", "décalage du signal hors plage");
+        f("signal invalid", "signal non valide");
+        f("signal stuck in range", "signal figé dans la plage");
+        f("signal erratic", "signal erratique");
+        f("no signal", "pas de signal");
+        f("frequency too low", "fréquence trop basse");
+        f("frequency too high", "fréquence trop élevée");
+        f("frequency incorrect", "fréquence incorrecte");
+        f("checksum failure", "erreur de somme de contrôle");
+        f("memory failure", "défaut de mémoire");
+        f("special memory failure", "défaut de mémoire spéciale");
+        f("data memory failure", "défaut de mémoire de données");
+        f("program memory failure", "défaut de mémoire programme");
+        f("calibration memory failure", "défaut de mémoire de calibration");
+        f("watchdog/safety processor", "watchdog/processeur de sécurité");
+        f("software supervision", "surveillance du logiciel");
+        f("internal electronic failure", "défaut électronique interne");
+        f("incorrect component installed", "composant monté incorrect");
+        f("overtemperature", "surchauffe");
+        f("not programmed", "non programmé");
+        f("not activated", "non activé");
+        f("deactivated", "désactivé");
+        f("calibration missing", "calibration manquante");
+        f("not configured", "non configuré");
+        f("configuration invalid", "configuration non valide");
+        f("software invalid/incompatible", "logiciel non valide/incompatible");
+        f("signal calculation failure", "erreur de calcul du signal");
+        f("signal comparison failure", "erreur de comparaison du signal");
+        f("protection function timeout", "délai de la fonction de protection dépassé");
+        f("signal implausible", "signal non plausible");
+        f("too few signal transitions", "trop peu de transitions du signal");
+        f("too many signal transitions", "trop de transitions du signal");
+        f("signal incorrect after event", "signal incorrect après un événement");
+        f("event information", "information sur un événement");
+        f("actuator stuck", "actionneur bloqué");
+        f("actuator stuck open", "actionneur bloqué ouvert");
+        f("actuator stuck closed", "actionneur bloqué fermé");
+        f("actuator slipping", "patinage de l'actionneur");
+        f("emergency position not reachable", "position d'urgence inaccessible");
+        f("wrong mounting position", "position de montage incorrecte");
+        f("commanded position not reachable", "position demandée inaccessible");
+        f("alignment incorrect", "alignement incorrect");
+        f("mechanical linkage failure", "défaut de liaison mécanique");
+        f("leak", "fuite");
+        f("fluid level too low", "niveau de liquide trop bas");
+        f("invalid data received", "données reçues non valides");
+        f("message counter incorrect", "compteur de messages incorrect");
+        f("message protection value incorrect", "valeur de protection du message incorrecte");
+        f("signal below allowed range", "signal sous la plage autorisée");
+        f("signal above allowed range", "signal au-dessus de la plage autorisée");
+        f("message missing", "message manquant");
+        f("bus off", "bus désactivé (bus off)");
+        f("erratic bus failure", "défaut erratique du bus");
+        f("parametric deviation", "écart de paramètre");
+        f("performance or function incorrect", "performance ou fonctionnement incorrect");
+        f("no operation", "aucun fonctionnement");
+        f("unexpected operation", "fonctionnement inattendu");
+        f("incorrectly assembled", "montage incorrect");
+        f("internal component failure", "défaut interne du composant");
+        f("operation obstructed", "fonctionnement entravé");
+        f("component overtemperature", "surchauffe du composant");
+        f("12 V system voltage too low", "Tension du réseau 12 V trop basse");
+        f("12 V system voltage too high", "Tension du réseau 12 V trop élevée");
+        f("Isolation fault in the high-voltage system", "Défaut d'isolement du système haute tension");
+        f("Data bus A: module communication off", "Bus de données A : communication des calculateurs coupée");
+        f("Lost communication with powertrain control module", "Perte de communication avec le calculateur de motorisation");
+        f("Lost communication with drive motor control", "Perte de communication avec la commande du moteur électrique");
+        f("Lost communication with battery control", "Perte de communication avec la gestion de la batterie");
+        f("Lost communication with ABS", "Perte de communication avec l'ABS");
+        f("Lost communication with steering", "Perte de communication avec la direction");
+        f("Lost communication with body control module", "Perte de communication avec le calculateur de carrosserie");
+        f("Lost communication with gateway A", "Perte de communication avec la passerelle A");
+        f("Lost communication with airbag", "Perte de communication avec l'airbag");
+        f("Lost communication with instrument cluster", "Perte de communication avec le combiné d'instruments");
+        f("Lost communication with climate control", "Perte de communication avec la climatisation");
+        f("Vehicle control (EVC/VCM)", "Gestion du véhicule (EVC/VCM)");
+        f("High-voltage battery (LBC)", "Batterie haute tension (LBC)");
+        f("High-voltage battery 2 (LBC2)", "Batterie haute tension 2 (LBC2)");
+        f("DC/DC converter", "Convertisseur DC/DC");
+        f("On-board charger (OBC)", "Chargeur embarqué (OBC)");
+        f("Motor inverter (INV)", "Onduleur du moteur (INV)");
+        f("Heat pump / A/C (HVAC 2)", "Pompe à chaleur / clim (HVAC 2)");
+        f("Security gateway (S-GW4)", "Passerelle de sécurité (S-GW4)");
+        f("Body control (BCM/UCH)", "Calculateur de carrosserie (BCM/UCH)");
+        f("Instrument cluster", "Combiné d'instruments");
+        f("Climate control panel", "Commande de climatisation");
+        f("Power distribution (IPDM/USM)", "Distribution électrique (IPDM/USM)");
+        f("Chassis control (IDM)", "Gestion du châssis (IDM)");
+        f("Gear selector (SCU)", "Sélecteur de marche (SCU)");
+        f("Key / hands-free", "Clé / mains libres");
+        f("Multimedia interface (MIU)", "Interface multimédia (MIU)");
+        f("Telematics (IVC/TCU)", "Télématique (IVC/TCU)");
+        f("Charge port PLC", "Prise de charge CPL (PLC)");
+        f("Pedestrian warning sound (VSP)", "Avertisseur sonore piétons (VSP)");
+        f("Parking sensors", "Capteurs de stationnement");
+        f("Brakes ABS/ESP", "Freins ABS/ESP");
+        f("Brake booster (E-ACT)", "Servofrein (E-ACT)");
+        f("Steering (EPS)", "Direction (EPS)");
+        f("Airbag (SRS)", "Airbag (SRS)");
+        f("Front radar", "Radar avant");
+        f("Front camera", "Caméra avant");
+        f("Driver assistance (ADAS)", "Aides à la conduite (ADAS)");
+        f("Power seat adjustment", "Réglage électrique des sièges");
+        f("Seat adjustment", "Réglage des sièges");
+        f("Surround view camera", "Caméra 360°");
+        f("Surround view camera (AVM)", "Caméra 360° (AVM)");
+        f("Blind spot warning (left and right radar)", "Surveillance des angles morts (radars gauche et droit)");
+        f("Blind spot radar left", "Radar d'angle mort gauche");
+        f("Blind spot radar right", "Radar d'angle mort droit");
+        f("Adapter does not respond to ", "L'adaptateur ne répond pas à ");
+        f("The adapter restarted in between. Check the plug and reconnect.",
+                "L'adaptateur a redémarré entre-temps. Vérifiez la prise et reconnectez-vous.");
+        f("The adapter keeps sending data. It is faulty or not an OBD adapter.",
+                "L'adaptateur envoie des données en continu. Il est défectueux ou n'est pas un adaptateur OBD.");
+        f("Adapter rejects ", "L'adaptateur rejette ");
+        f(": ", " : ");
+        f("not measurable (adapter shows ", "non mesurable (l'adaptateur affiche ");
+        f("adapter buffer full", "mémoire tampon de l'adaptateur pleine");
+        f("transmission error", "erreur de transmission");
+        f("The adapter cannot reach the CAN bus. Is the car in READY, and is the plug seated?",
+                "L'adaptateur n'atteint pas le bus CAN. La voiture est-elle en READY et la prise bien enfoncée ?");
+        f("corrupted frame", "trame corrompue");
+        f("frame lost", "trame perdue");
+        f("only ", "seulement ");
+        f(" bytes received", " octets reçus");
+        f("1 module", "1 calculateur");
+        f(" modules", " calculateurs");
+        f("No module read", "Aucun calculateur lu");
+        f("1 fault in ", "1 défaut dans ");
+        f(" faults in ", " défauts dans ");
+        f(", 1 module without faults", ", 1 calculateur sans défaut");
+        f(" modules without faults", " calculateurs sans défaut");
+        f(" of ", " sur ");
+        f("No faults in ", "Aucun défaut dans ");
+        f(" without response", " sans réponse");
+        f(" not readable", " illisible(s)");
+        f(" not queried", " non interrogé(s)");
+        f(" – fault report\n", " – rapport de défauts\n");
+        f("A fixed list of modules is read. openR (multimedia) is not included, and there may be more modules.\n\n",
+                "Une liste fixe de calculateurs est lue. openR (multimédia) n'en fait pas partie, et il peut en exister d'autres.\n\n");
+        f("no faults", "aucun défaut");
+        f("1 fault", "1 défaut");
+        f(" faults", " défauts");
+        f("\nNo response: ", "\nPas de réponse : ");
+        f("Demo (simulated)", "Démo (simulée)");
+        f("Connection to the adapter lost", "Connexion à l'adaptateur perdue");
+        f("Connection to the adapter closed", "Connexion à l'adaptateur fermée");
+        f("Disconnected", "Déconnecté");
+        f("Bluetooth is not ready", "Le Bluetooth n'est pas prêt");
+        f("Adapter not reachable. Is it plugged in, and is no other OBD app connected?",
+                "Adaptateur injoignable. Est-il branché, et aucune autre app OBD n'est-elle connectée ?");
+        f("Adapter reports no services", "L'adaptateur n'annonce aucun service");
+        f("Unknown Bluetooth LE adapter", "Adaptateur Bluetooth LE inconnu");
+        f("Pairing with the adapter failed", "Échec de l'association avec l'adaptateur");
+        f("Sending to the adapter failed", "Échec de l'envoi à l'adaptateur");
+        f("The adapter sends too much data", "L'adaptateur envoie trop de données");
+        f("No adapter at ", "Aucun adaptateur à l'adresse ");
+        f(". Is the phone on the adapter's Wi-Fi?", ". Le téléphone est-il sur le Wi-Fi de l'adaptateur ?");
+        f("Wi-Fi ", "Wi-Fi ");
     }
 }

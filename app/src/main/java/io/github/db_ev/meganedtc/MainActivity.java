@@ -82,6 +82,8 @@ public final class MainActivity extends Activity {
     private Elm last;
     private volatile boolean cancel;
     private boolean busy, demo;
+    /** The result on screen has been saved with the button; prevents duplicates. */
+    private boolean saved;
     private String status = "", detail = "";
     private int progress = -1;
     private List<Diag.Result> results = new ArrayList<Diag.Result>();
@@ -95,8 +97,8 @@ public final class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        // Without an explicit choice the phone language decides: German, otherwise English.
-        Lang.english = !getPreferences(MODE_PRIVATE).getString("lang", Locale.getDefault().getLanguage()).equals("de");
+        // Without an explicit choice the phone language decides: German or French, otherwise English.
+        Lang.set(getPreferences(MODE_PRIVATE).getString("lang", Locale.getDefault().getLanguage()));
         status = t("Not connected");
         scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -131,8 +133,8 @@ public final class MainActivity extends Activity {
     }
 
     private void switchLanguage() {
-        Lang.english = !Lang.english;
-        getPreferences(MODE_PRIVATE).edit().putString("lang", Lang.english ? "en" : "de").apply();
+        Lang.next();
+        getPreferences(MODE_PRIVATE).edit().putString("lang", Lang.code()).apply();
         status = elm == null ? t("Not connected") : t("Connected");
         detail = elm == null ? "" : connected(elm);
         render();
@@ -321,11 +323,24 @@ public final class MainActivity extends Activity {
         });
         share.setEnabled(!busy);
         add(root, share, 18);
+        Button save = button(t("Save report"), false, new View.OnClickListener() {
+            @Override public void onClick(View v) { saveResults(); }
+        });
+        save.setEnabled(!busy && !saved);
+        add(root, save, 4);
         Button close = button(t("Close result"), false, new View.OnClickListener() {
             @Override public void onClick(View v) { closeResults(); }
         });
         close.setEnabled(!busy);
         add(root, close, 4);
+    }
+
+    private void saveResults() {
+        try { save(report()); }
+        catch (IOException x) { message(t("Failed"), t("The report could not be saved: ") + why(x)); return; }
+        saved = true;
+        toast(t("Report saved"));
+        render();
     }
 
     /** Back to the empty start screen. An existing connection stays open, including its log. */
@@ -702,6 +717,7 @@ public final class MainActivity extends Activity {
     private void show(List<Diag.Result> out, int count) {
         when = new SimpleDateFormat(t("yyyy-MM-dd HH:mm"), Locale.ROOT).format(new Date());
         results = out;
+        saved = false;
         planned = count;
     }
 
@@ -779,6 +795,7 @@ public final class MainActivity extends Activity {
                     return;
                 }
                 post(new Runnable() { @Override public void run() {
+                    saved = false;                       // the modules have been read again
                     for (Diag.Result f : fresh)
                         for (int i = 0; i < results.size(); i++)
                             if (results.get(i).ecu.tx.equals(f.ecu.tx)) results.set(i, f);
@@ -876,6 +893,7 @@ public final class MainActivity extends Activity {
                 @Override public void onClick(DialogInterface d, int w) {
                     int left = 0;
                     for (File f : files) if (!f.delete() && f.exists()) left++;
+                    saved = false;                       // the report on screen may be among them
                     toast(left > 0 ? left + t(" not deleted") : files.length == 1 ? t("Report deleted") : t("Reports deleted"));
                     render();
                     if (reports().length > 0) chooseReport();
