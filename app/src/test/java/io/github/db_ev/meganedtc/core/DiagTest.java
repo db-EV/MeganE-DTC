@@ -13,10 +13,10 @@ public class DiagTest {
     private Elm elm;
     private Diag diag;
 
-    @org.junit.After public void resetLanguage() { Lang.english = true; }
+    @org.junit.After public void resetLanguage() { Lang.set("en"); }
 
     @Before public void setUp() throws Exception {
-        Lang.english = true;
+        Lang.set("en");
         sim = new SimTransport(0);
         elm = new Elm(sim);
         elm.open();
@@ -44,6 +44,9 @@ public class DiagTest {
         assertEquals("B2486-19", new Dtc(0xA48619, 8).text());
         assertEquals("B24E9-02", new Dtc(0xA4E902, 8).text());
         assertEquals("C0040-13", new Dtc(0x404013, 8).text());
+        assertEquals("High-voltage battery, positive contactor: stuck closed", new Dtc(0x0AA100, 8).description());
+        assertEquals("Lost communication with DC/DC converter", new Dtc(0xC29800, 8).description());
+        assertNull(new Dtc(0xE14361, 8).description());          // manufacturer-specific
         assertEquals("Active", new Dtc(0, 0x2F).state());
         assertEquals("Stored", new Dtc(0, 0x28).state());
     }
@@ -370,6 +373,12 @@ public class DiagTest {
         for (Ecu e : ecus) assertTrue(e.name(), Lang.has(e.name()));
         for (Ecu.Option o : Ecu.Option.values()) assertTrue(o.label(), Lang.has(o.label()));
         for (int i = 0; i < 256; i++) assertTrue(new Dtc(i, 8).failureType(), Lang.has(new Dtc(i, 8).failureType()));
+        int known = 0;
+        for (int i = 0; i < 0x10000; i++) {
+            String s = new Dtc(i << 8, 8).description();
+            if (s != null) { known++; assertTrue(s, Lang.has(s)); }
+        }
+        assertEquals(64, known);
         // Every literal passed to t(...) in the source code needs an entry in the table.
         int n = 0;
         java.util.regex.Pattern p = java.util.regex.Pattern.compile("\\bt\\(\"((?:\\\\.|[^\"\\\\])*)\"\\)");
@@ -389,10 +398,28 @@ public class DiagTest {
         List<Diag.Result> l = diag.scan(Ecu.all(), ALL);
         String en = Report.text("2026-01-01 12:00", elm, l, l.size());
         assertTrue(en, en.contains("faults in"));
-        Lang.english = false;
-        String de = Report.text("2026-01-01 12:00", elm, l, l.size());
-        assertFalse(de, de.contains("faults") || de.contains("module"));
-        assertEquals(en.split("\n").length, de.split("\n").length);
+        for (String code : new String[] {"de", "fr"}) {
+            Lang.set(code);
+            String s = Report.text("2026-01-01 12:00", elm, l, l.size());
+            assertFalse(s, s.contains("faults") || s.contains("module"));
+            assertEquals(en.split("\n").length, s.split("\n").length);
+        }
+    }
+
+    @Test public void languageButtonGoesThroughAllLanguages() {
+        assertEquals("Deutsch", Lang.other());
+        Lang.next();
+        assertEquals("de", Lang.code());
+        assertEquals("Français", Lang.other());
+        Lang.next();
+        assertEquals("fr", Lang.code());
+        assertEquals("Annuler", Lang.t("Cancel"));
+        assertEquals("English", Lang.other());
+        Lang.next();
+        assertEquals("en", Lang.code());
+        Lang.set("fr");
+        Lang.set("it");                                      // not available: English
+        assertEquals("en", Lang.code());
     }
 
     @Test public void addressesAreUnambiguous() {
