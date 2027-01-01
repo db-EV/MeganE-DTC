@@ -42,7 +42,7 @@ The language follows the phone: German or French, otherwise English. The button 
 - Reads 27 modules, plus seat adjustment, surround view camera and blind spot radar if you tick them under "Choose equipment"
 - Shows code, failure type and state (active, pending, stored)
 - Clears faults per module and saves a report first
-- Shares reports, searches the web for a code
+- Saves and shares reports, searches the web for a code
 
 ## Status
 

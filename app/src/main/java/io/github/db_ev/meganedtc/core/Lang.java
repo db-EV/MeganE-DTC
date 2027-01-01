@@ -86,6 +86,8 @@ public final class Lang {
         e("No faults", "Ohne Fehler");
         e("No response", "Keine Antwort");
         e("Share report", "Bericht teilen");
+        e("Save report", "Bericht speichern");
+        e("Report saved", "Bericht gespeichert");
         e("Fault report", "Fehlerbericht");
         e("Close result", "Ergebnis schließen");
         e("Failure type: ", "Fehlerart: ");
@@ -452,6 +454,8 @@ public final class Lang {
         f("No faults", "Aucun défaut");
         f("No response", "Pas de réponse");
         f("Share report", "Partager le rapport");
+        f("Save report", "Enregistrer le rapport");
+        f("Report saved", "Rapport enregistré");
         f("Fault report", "Rapport de défauts");
         f("Close result", "Fermer le résultat");
         f("Failure type: ", "Type de défaut : ");
