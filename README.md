@@ -1,7 +1,8 @@
 # MeganE DTC
 
 Android app that reads and clears the fault codes (DTCs) of the fully electric **Renault Megane E-Tech Electric** through an
-ELM327-compatible OBD adapter. DTC stands for diagnostic trouble code. The app speaks German and English.
+ELM327-compatible OBD adapter. DTC stands for diagnostic trouble code. The app speaks German, English
+and French.
 
 Free, no ads, no tracking, no third-party libraries. Android 7 or later.
 
@@ -34,7 +35,7 @@ Free, no ads, no tracking, no third-party libraries. Android 7 or later.
 4. Read all modules. Do not clear anything the first time.
 5. If something goes wrong, use "Share log" and open an issue. Add the model year, the adapter and the plug you used.
 
-The language follows the phone: German, otherwise English. The button at the bottom switches it.
+The language follows the phone: German or French, otherwise English. The button at the bottom switches it.
 
 ## Features
 
@@ -99,7 +100,8 @@ If you pass on a modified version, please use your own application ID. `io.githu
 - `core/`: logic without Android (`Elm` adapter, `IsoTp` frames, `Diag` UDS, `Dtc` codes, `Ecu` addresses, `SimTransport` demo)
 - `io/`: Bluetooth Classic, Bluetooth LE, Wi-Fi
 - `MainActivity`: user interface
-- `Lang`: translations. The English text is the key, so a new language is one more table.
+- `Lang`: translations. The English text is the key, so a new language is one more table
+  plus its code and name.
 
 A new module is one line in `Ecu.all()`, a description for a code is one line in `Dtc.KNOWN`.
 

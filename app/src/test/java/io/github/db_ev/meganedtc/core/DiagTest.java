@@ -13,10 +13,10 @@ public class DiagTest {
     private Elm elm;
     private Diag diag;
 
-    @org.junit.After public void resetLanguage() { Lang.english = true; }
+    @org.junit.After public void resetLanguage() { Lang.set("en"); }
 
     @Before public void setUp() throws Exception {
-        Lang.english = true;
+        Lang.set("en");
         sim = new SimTransport(0);
         elm = new Elm(sim);
         elm.open();
@@ -389,10 +389,28 @@ public class DiagTest {
         List<Diag.Result> l = diag.scan(Ecu.all(), ALL);
         String en = Report.text("2026-01-01 12:00", elm, l, l.size());
         assertTrue(en, en.contains("faults in"));
-        Lang.english = false;
-        String de = Report.text("2026-01-01 12:00", elm, l, l.size());
-        assertFalse(de, de.contains("faults") || de.contains("module"));
-        assertEquals(en.split("\n").length, de.split("\n").length);
+        for (String code : new String[] {"de", "fr"}) {
+            Lang.set(code);
+            String s = Report.text("2026-01-01 12:00", elm, l, l.size());
+            assertFalse(s, s.contains("faults") || s.contains("module"));
+            assertEquals(en.split("\n").length, s.split("\n").length);
+        }
+    }
+
+    @Test public void languageButtonGoesThroughAllLanguages() {
+        assertEquals("Deutsch", Lang.other());
+        Lang.next();
+        assertEquals("de", Lang.code());
+        assertEquals("Français", Lang.other());
+        Lang.next();
+        assertEquals("fr", Lang.code());
+        assertEquals("Annuler", Lang.t("Cancel"));
+        assertEquals("English", Lang.other());
+        Lang.next();
+        assertEquals("en", Lang.code());
+        Lang.set("fr");
+        Lang.set("it");                                      // not available: English
+        assertEquals("en", Lang.code());
     }
 
     @Test public void addressesAreUnambiguous() {
