@@ -95,8 +95,8 @@ public final class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        // Without an explicit choice the phone language decides: German, otherwise English.
-        Lang.english = !getPreferences(MODE_PRIVATE).getString("lang", Locale.getDefault().getLanguage()).equals("de");
+        // Without an explicit choice the phone language decides: German or French, otherwise English.
+        Lang.set(getPreferences(MODE_PRIVATE).getString("lang", Locale.getDefault().getLanguage()));
         status = t("Not connected");
         scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -131,8 +131,8 @@ public final class MainActivity extends Activity {
     }
 
     private void switchLanguage() {
-        Lang.english = !Lang.english;
-        getPreferences(MODE_PRIVATE).edit().putString("lang", Lang.english ? "en" : "de").apply();
+        Lang.next();
+        getPreferences(MODE_PRIVATE).edit().putString("lang", Lang.code()).apply();
         status = elm == null ? t("Not connected") : t("Connected");
         detail = elm == null ? "" : connected(elm);
         render();
